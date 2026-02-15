@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ post.title }}</title>
+    <!-- 引入 GitHub 风格的 Markdown 样式库 (这样你的表格、代码块才好看) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown.min.css">
+
+    <style>
+        /* 简单的页面布局，让内容居中 */
+        body {
+            background-color: #f6f8fa; /* 浅灰背景 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+        .container {
+            max-width: 800px;  /* 内容最大宽度 */
+            margin: 40px auto; /* 上下边距40px，左右自动居中 */
+            background: white; /* 白底 */
+            padding: 40px;     /* 内边距 */
+            border-radius: 8px;/* 圆角 */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* 阴影 */
+        }
+        .meta-info {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eaecef;
+        }
+        a.back-link {
+            text-decoration: none;
+            color: #0366d6;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 返回首页的链接 -->
+    <p><a href="/blog/" class="back-link">← 返回文章列表</a></p>
+
+    <!-- 文章正文区域，加上 markdown-body 类名应用样式 -->
+    <article class="markdown-body">
+
+        <!-- 1. 显示标题 -->
+        <h1>{{ post.title }}</h1>
+
+        <!-- 2. 显示元数据 (作者、时间) -->
+        <div class="meta-info">
+            作者：{{ post.author }} &nbsp;|&nbsp;
+            发布时间：{{ post.created_at|date:"Y-m-d H:i" }}
+        </div>
+
+        <!-- 3. 显示转换后的 HTML 内容 (最重要的一行！) -->
+        <!-- |safe 过滤器告诉 Django：这段 HTML 是安全的，不要转义，直接渲染 -->
+        {{ post.content|safe }}
+            <hr style="margin: 40px 0; border: 0; border-top: 1px solid #eaecef;">
+
+    <!-- === 评论区开始 === -->
+    <section class="comment-area">
+        <h3>💬 评论 ({{ post.comments.count }})</h3>
+
+        <!-- 1. 显示已有评论列表 -->
+        <div class="comment-list" style="margin-bottom: 30px;">
+            {% for comment in post.comments.all %}
+                <div class="comment-item" style="background: #f9f9f9; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                    <div style="font-weight: bold; color: #555; margin-bottom: 5px;">
+                        {{ comment.author }}
+                        <span style="font-weight: normal; font-size: 0.8em; color: #999;">
+                            @ {{ comment.created_at|date:"Y-m-d H:i" }}
+                        </span>
+                    </div>
+                    <div>{{ comment.text|linebreaks }}</div>
+                </div>
+            {% empty %}
+                <p style="color: #888;">还没有人评论，快来抢沙发！</p>
+            {% endfor %}
+        </div>
+
+        <!-- 2. 发表评论表单 -->
+        <div class="comment-form">
+            {% if user.is_authenticated %}
+                <h4>发表你的看法：</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <!-- 渲染表单字段 -->
+                    {{ form.as_p }}
+                    <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+                        提交评论
+                    </button>
+                </form>
+            {% else %}
+                <p style="background: #fff3cd; padding: 10px; border-radius: 5px;">
+                    请 <a href="{% url 'login' %}?next={{ request.path }}">登录</a> 后发表评论。
+                </p>
+            {% endif %}
+        </div>
+    </section>
+    <!-- === 评论区结束 === -->
+    </article>
+</div>
+
+</body>
+</html>

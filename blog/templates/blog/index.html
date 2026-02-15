@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的博客首页</title>
+    <style>
+        /* 全局样式，保持和详情页一致的简洁风格 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: #f6f8fa;
+            color: #24292e;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        h1.site-title {
+            border-bottom: 2px solid #eaecef;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* 文章列表项样式 */
+        .post-item {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee; /* 每篇文章下面有一条灰线 */
+        }
+        .post-item:last-child {
+            border-bottom: none; /* 最后一篇不要灰线 */
+        }
+
+        /* 标题链接样式 */
+        .post-title a {
+            text-decoration: none;
+            color: #0366d6; /* 这是经典的“链接蓝” */
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        .post-title a:hover {
+            text-decoration: underline; /* 鼠标悬停加下划线 */
+        }
+
+        /* 元数据（时间和作者） */
+        .post-meta {
+            font-size: 0.85rem;
+            color: #6a737d;
+            margin-top: 5px;
+        }
+
+        /* 摘要样式 */
+        .post-excerpt {
+            margin-top: 10px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="site-title">📝 我的技术博客</h1>
+
+    <!-- 1. 判断：如果有文章才显示列表，没文章显示提示 -->
+    {% if latest_post_list %}
+
+        <!-- 2. 循环：遍历 views.py 传过来的文章列表 -->
+        {% for post in latest_post_list %}
+            <article class="post-item">
+                    <!-- === 新增：如果有封面图，就显示 === -->
+                    {% if post.cover %}
+                        <div class="post-cover" style="margin-bottom: 15px;">
+                                <!-- post.cover.url 是图片的访问链接 -->
+                            <img src="{{ post.cover.url }}" alt="{{ post.title }}" style="max-width: 100%; border-radius: 5px; height: auto;">
+                        </div>
+                    {% endif %}
+                        <!-- ================================= -->
+
+                    <div class="post-title">
+                        <a href="{% url 'blog:detail' post.id %}">{{ post.title }}</a>
+                    </div>
+                <!-- ... 后面的代码不变 ... -->
+                <!-- 3. 标题链接：点击跳转到详情页 -->
+                <!-- 'blog:detail' 对应 urls.py 里的 app_name='blog' 和 name='detail' -->
+                <!-- post.id 是传递给 URL 的参数 -->
+                <div class="post-title">
+                    <a href="{% url 'blog:detail' post.id %}">{{ post.title }}</a>
+                </div>
+
+                <!-- 4. 显示发布时间和作者 -->
+                <div class="post-meta">
+                    发布于 {{ post.created_at|date:"Y年m月d日 H:i" }} | 作者：{{ post.author }}
+                </div>
+
+                <!-- 5. 摘要：只显示前 50 个字，防止首页太长 -->
+                <div class="post-excerpt">
+                    {{ post.content|striptags|truncatechars:100 }}
+                </div>
+                <!-- === 新增：如果有封面图，就显示 === -->
+
+            </article>
+        {% endfor %}
+
+    {% else %}
+        <!-- 如果数据库是空的 -->
+        <p>还没有发布任何文章，快去后台写一篇吧！</p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
